@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zlecenie prac – ustawienia</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<script src="zlecenie.js"></script>
+<style>
+  body { font-family: "Segoe UI", Aptos, Arial, sans-serif; font-size: 14px; margin: 12px; color: #242424; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  label { display: block; font-weight: 600; margin-top: 14px; }
+  small { display: block; color: #616161; font-weight: 400; margin: 2px 0 4px; }
+  input, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 6px; border: 1px solid #8a8a8a; border-radius: 4px; }
+  textarea { min-height: 84px; resize: vertical; }
+  button { margin-top: 16px; padding: 8px 18px; font: inherit; font-weight: 600; color: #fff; background: #0f6cbd; border: 0; border-radius: 4px; cursor: pointer; }
+  #status { margin-top: 10px; min-height: 1.2em; }
+  .ok { color: #107c10; } .err { color: #c50f1f; }
+</style>
+</head>
+<body>
+<h1>Ustawienia zlecenia</h1>
+<p>Dane zapisują się w Twojej skrzynce pocztowej, nie w plikach dodatku.</p>
+
+<label for="temat">Wzór tematu
+  <small>{DATA} i {ZMIANA} zostaną podmienione automatycznie.</small></label>
+<input id="temat">
+
+<label for="do">Do
+  <small>Jeden adres w linii, np. <code>Jan Kowalski &lt;jan.kowalski@firma.com&gt;</code></small></label>
+<textarea id="do"></textarea>
+
+<label for="dw">DW</label>
+<textarea id="dw"></textarea>
+
+<label for="pracownicy">Pracownicy wyznaczeni do prac (na wysokości)
+  <small>Jedno nazwisko w linii.</small></label>
+<textarea id="pracownicy"></textarea>
+
+<label for="nadzor">Odpowiedzialni za nadzór
+  <small>Jedno nazwisko w linii.</small></label>
+<textarea id="nadzor" style="min-height:48px"></textarea>
+
+<button id="zapisz">Zapisz</button>
+<div id="status" role="status"></div>
+
+<script>
+Office.onReady(function () {
+  var u = ustawienia();
+  document.getElementById('temat').value = u.temat;
+  document.getElementById('do').value = u.doo;
+  document.getElementById('dw').value = u.dw;
+  document.getElementById('pracownicy').value = u.pracownicy;
+  document.getElementById('nadzor').value = u.nadzor;
+  document.getElementById('zapisz').onclick = function () {
+    var rs = Office.context.roamingSettings;
+    rs.set('temat', document.getElementById('temat').value.trim() || DOMYSLNY_TEMAT);
+    rs.set('do', document.getElementById('do').value.trim());
+    rs.set('dw', document.getElementById('dw').value.trim());
+    rs.set('pracownicy', document.getElementById('pracownicy').value.trim());
+    rs.set('nadzor', document.getElementById('nadzor').value.trim());
+    var st = document.getElementById('status');
+    st.textContent = 'Zapisywanie…'; st.className = '';
+    rs.saveAsync(function (r) {
+      if (r.status === Office.AsyncResultStatus.Succeeded) { st.textContent = 'Zapisano ✓'; st.className = 'ok'; }
+      else { st.textContent = 'Błąd zapisu: ' + r.error.message; st.className = 'err'; }
+    });
+  };
+});
+</script>
+</body>
+</html>
